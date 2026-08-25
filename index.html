@@ -1,0 +1,1044 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, viewport-fit=cover">
+<title>LOADSHEET</title>
+
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#17191b">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="LOADSHEET">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<link rel="icon" href="icons/icon-192.png">
+
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Oswald:wght@500;600;700&family=IBM+Plex+Mono:wght@400;500;600;700&display=swap');
+
+:root{
+  --bg:#17191b; --panel:#212527; --panel-2:#282d2f; --border:#3a4144;
+  --text:#e9e6df; --text-dim:#8d9598;
+  --accent:#c9502f; --accent-dim:#7a3220;
+  --steel:#5a8299; --good:#6f9c5e; --gold:#d0a83a; --blue:#4a7c99; --purple:#8a72a8;
+  --white-plate:#e9e6df; --green-plate:#6f9c5e; --yellow-plate:#d0a83a; --blue-plate:#4a7c99; --red-plate:#c9502f;
+}
+*{box-sizing:border-box;}
+html,body{margin:0;padding:0;background:var(--bg);color:var(--text);font-family:'IBM Plex Mono',monospace;-webkit-tap-highlight-color:transparent;}
+body{padding-bottom:40px;}
+::selection{background:var(--accent);color:#fff;}
+
+.header{padding:20px 16px 14px;border-bottom:3px solid var(--accent);
+  background:repeating-linear-gradient(135deg, rgba(255,255,255,0.015) 0 2px, transparent 2px 6px), var(--panel);}
+.eyebrow{font-size:11px;letter-spacing:.18em;color:var(--text-dim);text-transform:uppercase;}
+h1{font-family:'Oswald',sans-serif;font-weight:700;letter-spacing:.02em;font-size:28px;margin:2px 0 0;text-transform:uppercase;}
+h1 span{color:var(--accent);}
+
+.tabbar{display:flex;overflow-x:auto;background:var(--panel);border-bottom:1px solid var(--border);position:sticky;top:0;z-index:5;}
+.tabbar button{flex:1 0 auto;background:none;border:none;color:var(--text-dim);font-family:'Oswald',sans-serif;font-weight:600;letter-spacing:.04em;font-size:12px;text-transform:uppercase;padding:12px 8px;cursor:pointer;border-bottom:3px solid transparent;white-space:nowrap;}
+.tabbar button.active{color:var(--text);border-bottom-color:var(--accent);background:var(--panel-2);}
+
+.stats-bar{display:flex;gap:18px;padding:10px 14px 0;font-size:11px;color:var(--text-dim);flex-wrap:wrap;}
+.stats-bar b{color:var(--text);}
+
+.daybar{display:flex;gap:6px;padding:12px 12px 0;overflow-x:auto;}
+.daybar button{flex:0 0 auto;background:var(--panel-2);border:1px solid var(--border);color:var(--text-dim);font-size:12px;font-weight:600;padding:8px 14px;border-radius:3px;cursor:pointer;}
+.daybar button.active{background:var(--accent-dim);border-color:var(--accent);color:#fff;}
+
+.wrap{padding:14px 12px 4px;}
+@media (min-width:640px){ .wrap,.filters,.hist-ex-block,.lib-filters{max-width:640px;margin-left:auto;margin-right:auto;} }
+
+.card{background:var(--panel);border:1px solid var(--border);border-radius:4px;margin-bottom:12px;overflow:hidden;}
+.card-head{display:flex;justify-content:space-between;align-items:flex-start;padding:12px 14px 2px;gap:8px;}
+.ex-name{font-family:'Oswald',sans-serif;font-weight:600;font-size:16px;}
+.ex-scheme{font-size:11px;color:var(--text-dim);margin-top:2px;}
+.ex-pr{font-size:11px;color:var(--accent);text-align:right;white-space:nowrap;}
+.last-time{font-size:11px;color:var(--steel);padding:2px 14px 0;}
+
+.cat-chip{display:inline-block;font-size:9px;padding:2px 7px;border-radius:9px;color:#14171a;font-weight:700;letter-spacing:.03em;text-transform:uppercase;}
+.sub-chip{font-size:10px;color:var(--text-dim);margin-left:6px;}
+
+.entry-row{display:flex;gap:6px;padding:10px 14px 4px;align-items:center;flex-wrap:wrap;}
+.entry-row input{background:var(--panel-2);border:1px solid var(--border);color:var(--text);font-size:15px;padding:8px 6px;border-radius:3px;width:60px;text-align:center;}
+.entry-row input.note-in{width:110px;flex:1 1 90px;text-align:left;font-size:12px;}
+.field{display:flex;flex-direction:column;}
+.field label{font-size:9px;color:var(--text-dim);display:block;text-align:center;margin-bottom:3px;}
+.addbtn{background:var(--accent);border:none;color:#fff;font-family:'Oswald',sans-serif;font-weight:700;font-size:13px;padding:9px 14px;border-radius:3px;cursor:pointer;margin-left:auto;}
+.wu-row{display:flex;align-items:center;gap:14px;padding:2px 14px 8px;}
+.wu-toggle{display:flex;align-items:center;gap:5px;font-size:10px;color:var(--text-dim);}
+.wu-toggle input{width:auto;}
+
+.card-actions{display:flex;gap:8px;padding:0 14px 10px;flex-wrap:wrap;}
+.small-btn{background:var(--panel-2);border:1px solid var(--border);color:var(--text-dim);font-size:11px;padding:6px 10px;border-radius:3px;cursor:pointer;}
+.small-btn.accent{color:var(--accent);border-color:var(--accent-dim);}
+
+.picker-wrap{margin:0 14px 12px;}
+.picker-select{width:100%;background:var(--panel-2);border:1px solid var(--border);color:var(--text);font-size:13px;padding:9px;border-radius:3px;}
+
+.qform{background:var(--panel-2);border:1px solid var(--border);border-radius:4px;margin-top:8px;padding:10px;}
+.qform label{font-size:10px;color:var(--text-dim);display:block;margin:8px 0 3px;}
+.qform input[type=text],.qform select{width:100%;background:var(--panel);border:1px solid var(--border);color:var(--text);font-size:13px;padding:7px;border-radius:3px;}
+.eq-tags{display:flex;flex-wrap:wrap;gap:6px;margin-top:4px;}
+.eq-tag{font-size:11px;padding:5px 9px;border:1px solid var(--border);border-radius:14px;cursor:pointer;color:var(--text-dim);}
+.eq-tag.on{background:var(--accent-dim);border-color:var(--accent);color:#fff;}
+.qform .save-btn{margin-top:10px;width:100%;background:var(--accent);border:none;color:#fff;font-family:'Oswald',sans-serif;font-weight:700;padding:10px;border-radius:3px;cursor:pointer;}
+.bw-row{display:flex;align-items:center;gap:6px;margin-top:8px;font-size:11px;color:var(--text-dim);}
+
+.chips{display:flex;gap:6px;flex-wrap:wrap;padding:0 14px 12px;}
+.chip{background:var(--panel-2);border:1px solid var(--border);border-radius:16px;padding:5px 10px 5px 12px;font-size:11px;display:flex;gap:8px;align-items:center;max-width:100%;}
+.chip.wu{border-style:dashed;color:var(--text-dim);}
+.chip.pr{border-color:var(--good);color:var(--good);}
+.chip .x{color:var(--text-dim);cursor:pointer;font-weight:700;flex:0 0 auto;}
+
+.filters{display:flex;gap:8px;padding:12px;flex-wrap:wrap;}
+.filters select,.filters input{background:var(--panel-2);border:1px solid var(--border);color:var(--text);font-size:13px;padding:8px;border-radius:3px;}
+.view-toggle{display:flex;gap:0;border:1px solid var(--border);border-radius:3px;overflow:hidden;}
+.view-toggle button{background:var(--panel-2);border:none;color:var(--text-dim);font-size:11px;padding:8px 12px;cursor:pointer;}
+.view-toggle button.active{background:var(--accent-dim);color:#fff;}
+
+.hist-ex-block{background:var(--panel);border:1px solid var(--border);border-radius:4px;margin:0 12px 12px;padding:12px 14px;}
+.hist-ex-title{font-family:'Oswald',sans-serif;font-weight:600;font-size:15px;display:flex;justify-content:space-between;flex-wrap:wrap;gap:4px;}
+.hist-ex-title .stat{font-size:10px;color:var(--text-dim);}
+.loadbar-row{display:flex;align-items:flex-end;gap:5px;height:64px;margin:14px 0 4px;padding-left:2px;}
+.loadbar{width:20px;border-radius:2px 2px 0 0;position:relative;min-height:4px;background:var(--white-plate);}
+.loadbar .lbl{position:absolute;top:-16px;left:50%;transform:translateX(-50%);font-size:9px;color:var(--text-dim);white-space:nowrap;}
+.loadbar .date{position:absolute;bottom:-16px;left:50%;transform:translateX(-50%);font-size:8px;color:var(--text-dim);white-space:nowrap;}
+
+table{width:100%;border-collapse:collapse;font-size:11px;margin-top:24px;}
+th{text-align:left;color:var(--text-dim);font-weight:600;padding:6px 4px;border-bottom:1px solid var(--border);font-size:9px;text-transform:uppercase;}
+td{padding:7px 4px;border-bottom:1px solid #2a2f31;vertical-align:top;}
+td.actions{text-align:right;white-space:nowrap;}
+td.actions span{color:var(--text-dim);cursor:pointer;padding:0 3px;font-weight:700;}
+.edit-cell input{width:100%;background:var(--panel-2);border:1px solid var(--border);color:var(--text);font-size:11px;padding:4px;border-radius:2px;}
+
+.vol-cat{background:var(--panel);border:1px solid var(--border);border-radius:4px;margin:0 12px 10px;padding:10px 14px;}
+.vol-cat-head{display:flex;justify-content:space-between;align-items:center;}
+.vol-cat-head .name{font-family:'Oswald',sans-serif;font-weight:600;font-size:14px;}
+.vol-cat-head .n{font-size:11px;color:var(--text-dim);}
+.vol-sub{display:flex;justify-content:space-between;font-size:11px;color:var(--text-dim);padding:4px 0 0 14px;}
+
+.lib-filters{display:flex;gap:8px;padding:12px;flex-wrap:wrap;}
+.lib-filters input,.lib-filters select{background:var(--panel-2);border:1px solid var(--border);color:var(--text);font-size:13px;padding:8px;border-radius:3px;}
+.lib-item{background:var(--panel);border:1px solid var(--border);border-radius:4px;margin-bottom:8px;padding:10px 14px;}
+.lib-item-top{display:flex;justify-content:space-between;align-items:center;gap:8px;}
+.lib-item-name{font-family:'Oswald',sans-serif;font-weight:600;font-size:14px;}
+.lib-item-meta{font-size:10px;color:var(--text-dim);margin-top:3px;}
+.lib-item-actions{display:flex;gap:6px;}
+.bw-settings{background:var(--panel);border:1px solid var(--border);border-radius:4px;margin:0 12px 12px;padding:10px 14px;display:flex;align-items:center;justify-content:space-between;gap:10px;}
+.bw-settings input{background:var(--panel-2);border:1px solid var(--border);color:var(--text);font-size:14px;padding:6px 8px;border-radius:3px;width:80px;text-align:center;}
+
+.ro-slot{background:var(--panel);border:1px solid var(--border);border-radius:4px;margin-bottom:8px;padding:10px 14px;}
+.ro-slot-top{display:flex;justify-content:space-between;align-items:center;gap:8px;}
+.ro-scheme-in{background:var(--panel-2);border:1px solid var(--border);color:var(--text);font-size:12px;padding:6px 8px;border-radius:3px;width:110px;margin-top:6px;}
+.add-slot-btn{background:none;border:1px dashed var(--border);color:var(--text-dim);font-size:12px;padding:10px;border-radius:4px;width:100%;cursor:pointer;margin-bottom:14px;}
+
+.empty{color:var(--text-dim);font-size:13px;text-align:center;padding:36px 20px;line-height:1.6;}
+.footer-actions{padding:20px 12px 4px;display:flex;justify-content:center;gap:8px;flex-wrap:wrap;}
+.danger{background:none;border:1px solid var(--accent-dim);color:var(--text-dim);font-size:11px;padding:8px 14px;border-radius:3px;cursor:pointer;}
+.toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:var(--panel-2);border:1px solid var(--good);color:var(--good);padding:8px 16px;border-radius:4px;font-size:12px;opacity:0;pointer-events:none;transition:opacity .25s;z-index:20;}
+.toast.show{opacity:1;}
+</style>
+</head>
+<body>
+
+<div class="header">
+  <div class="eyebrow">Park Ridge Basement · Rack &amp; Barbell</div>
+  <h1>LOAD<span>SHEET</span></h1>
+</div>
+
+<div class="tabbar">
+  <button class="active" data-tab="log">Log</button>
+  <button data-tab="history">History</button>
+  <button data-tab="library">Library</button>
+  <button data-tab="routine">Routine</button>
+</div>
+
+<div id="tab-log">
+  <div class="stats-bar" id="stats-bar"></div>
+  <div class="daybar" id="daybar"></div>
+  <div class="wrap" id="log-cards"></div>
+  <div class="wrap" style="padding-top:0;">
+    <button class="small-btn accent" id="add-adhoc-btn" style="width:100%;padding:12px;">+ Add movement to today</button>
+    <div class="picker-wrap" id="adhoc-picker" style="display:none;"></div>
+  </div>
+</div>
+
+<div id="tab-history" style="display:none;">
+  <div class="filters">
+    <select id="f-day"><option value="">All days</option><option>Lower A</option><option>Upper A</option><option>Lower B</option><option>Upper B</option></select>
+    <select id="f-ex"><option value="">All exercises</option></select>
+    <div class="view-toggle">
+      <button class="active" id="view-exercise">By Exercise</button>
+      <button id="view-muscle">Muscle Group (7d)</button>
+    </div>
+  </div>
+  <div id="history-body"></div>
+</div>
+
+<div id="tab-library" style="display:none;">
+  <div class="bw-settings">
+    <span>Your bodyweight (for BW+ lifts)</span>
+    <input type="number" id="bw-input" placeholder="lb">
+  </div>
+  <div class="lib-filters">
+    <input type="text" id="lib-search" placeholder="Search movements…" style="flex:1 1 140px;">
+    <select id="lib-cat-filter"><option value="">All categories</option></select>
+    <button class="small-btn accent" id="lib-add-btn">+ New Movement</button>
+  </div>
+  <div class="wrap" id="lib-add-form-holder"></div>
+  <div class="wrap" id="library-body"></div>
+</div>
+
+<div id="tab-routine" style="display:none;">
+  <div class="wrap" id="routine-body"></div>
+</div>
+
+<div class="footer-actions">
+  <button class="danger" id="export-btn">Export backup</button>
+  <button class="danger" id="import-btn">Import backup</button>
+  <button class="danger" id="clear-btn">Clear all logged data</button>
+</div>
+<input type="file" id="import-file" accept="application/json" style="display:none;">
+<div style="text-align:center;font-size:10px;color:var(--text-dim);padding:0 20px 10px;">Data lives on this device only. Export a backup before switching phones.</div>
+
+<div class="toast" id="toast">Saved</div>
+
+<script>
+/* ---------------- storage shim (standalone/local) ---------------- */
+(function(){
+  const NS = 'loadsheet:';
+  window.storage = {
+    async get(key, shared){
+      const raw = localStorage.getItem(NS+key);
+      if(raw === null) throw new Error('not found');
+      return {key, value: raw, shared: !!shared};
+    },
+    async set(key, value, shared){ localStorage.setItem(NS+key, value); return {key, value, shared: !!shared}; },
+    async delete(key, shared){ const existed = localStorage.getItem(NS+key)!==null; localStorage.removeItem(NS+key); return {key, deleted:existed, shared:!!shared}; },
+    async list(prefix, shared){ const p=NS+(prefix||''); const keys=Object.keys(localStorage).filter(k=>k.startsWith(p)).map(k=>k.slice(NS.length)); return {keys, prefix, shared:!!shared}; }
+  };
+})();
+if('serviceWorker' in navigator){ window.addEventListener('load', ()=>{ navigator.serviceWorker.register('sw.js').catch(()=>{}); }); }
+
+/* ---------------- constants ---------------- */
+const DAYS = ["Lower A","Upper A","Lower B","Upper B"];
+const CATEGORY_META = {
+  Chest:{color:'var(--steel)'}, Back:{color:'var(--good)'}, Legs:{color:'var(--accent)'},
+  Shoulders:{color:'var(--gold)'}, Arms:{color:'var(--blue)'}, Core:{color:'var(--purple)'}
+};
+const CATEGORIES = Object.keys(CATEGORY_META);
+const EQUIPMENT_OPTIONS = ["Barbell","Dumbbell","Bodyweight","Landmine","Band","Bench","Leg Roller","Dip Station","Pull-up Bar","Wrist Roller","Ab Wheel","Ab Mat","Hip Thruster"];
+const PATTERN_OPTIONS = ["Push","Pull","Squat","Hinge","Lunge","Carry","Isolation","Rotation","Anti-Rotation"];
+
+const DEFAULT_MOVEMENTS = [
+  {id:"c1",name:"Barbell Bench Press",category:"Chest",subcategory:"Mid Chest",equipment:["Barbell","Bench"],pattern:"Push",isBodyweight:false,notes:""},
+  {id:"c2",name:"Barbell Incline Bench Press",category:"Chest",subcategory:"Upper Chest",equipment:["Barbell","Bench"],pattern:"Push",isBodyweight:false,notes:""},
+  {id:"c3",name:"DB Bench Press",category:"Chest",subcategory:"Mid Chest",equipment:["Dumbbell","Bench"],pattern:"Push",isBodyweight:false,notes:""},
+  {id:"c4",name:"DB Incline Press",category:"Chest",subcategory:"Upper Chest",equipment:["Dumbbell","Bench"],pattern:"Push",isBodyweight:false,notes:""},
+  {id:"c5",name:"DB Flat Fly",category:"Chest",subcategory:"Mid Chest",equipment:["Dumbbell","Bench"],pattern:"Isolation",isBodyweight:false,notes:""},
+  {id:"c6",name:"DB Incline Fly",category:"Chest",subcategory:"Upper Chest",equipment:["Dumbbell","Bench"],pattern:"Isolation",isBodyweight:false,notes:""},
+  {id:"c7",name:"Push-Up",category:"Chest",subcategory:"Mid Chest",equipment:["Bodyweight"],pattern:"Push",isBodyweight:true,notes:""},
+
+  {id:"bk1",name:"Bent-Over Barbell Row",category:"Back",subcategory:"Mid Back / Lats",equipment:["Barbell"],pattern:"Pull",isBodyweight:false,notes:""},
+  {id:"bk2",name:"Pendlay Row",category:"Back",subcategory:"Mid Back / Lats",equipment:["Barbell"],pattern:"Pull",isBodyweight:false,notes:""},
+  {id:"bk3",name:"DB Single-Arm Row",category:"Back",subcategory:"Mid Back / Lats",equipment:["Dumbbell","Bench"],pattern:"Pull",isBodyweight:false,notes:""},
+  {id:"bk4",name:"Landmine Row",category:"Back",subcategory:"Mid Back / Lats",equipment:["Landmine"],pattern:"Pull",isBodyweight:false,notes:""},
+  {id:"bk5",name:"Landmine T-Bar Row",category:"Back",subcategory:"Mid Back / Lats",equipment:["Landmine"],pattern:"Pull",isBodyweight:false,notes:""},
+  {id:"bk6",name:"Pull-Up",category:"Back",subcategory:"Upper Lats",equipment:["Bodyweight","Pull-up Bar"],pattern:"Pull",isBodyweight:true,notes:""},
+  {id:"bk7",name:"Chin-Up",category:"Back",subcategory:"Upper Lats / Biceps",equipment:["Bodyweight","Pull-up Bar"],pattern:"Pull",isBodyweight:true,notes:""},
+  {id:"bk8",name:"Neutral-Grip Pull-Up",category:"Back",subcategory:"Upper Lats",equipment:["Bodyweight","Pull-up Bar"],pattern:"Pull",isBodyweight:true,notes:""},
+  {id:"bk9",name:"Rack Pull",category:"Back",subcategory:"Lower Back / Traps",equipment:["Barbell"],pattern:"Hinge",isBodyweight:false,notes:""},
+  {id:"bk10",name:"DB Pullover",category:"Back",subcategory:"Lats",equipment:["Dumbbell","Bench"],pattern:"Isolation",isBodyweight:false,notes:""},
+
+  {id:"l1",name:"Back Squat",category:"Legs",subcategory:"Quads",equipment:["Barbell"],pattern:"Squat",isBodyweight:false,notes:""},
+  {id:"l2",name:"Front Squat",category:"Legs",subcategory:"Quads",equipment:["Barbell"],pattern:"Squat",isBodyweight:false,notes:""},
+  {id:"l3",name:"Deadlift",category:"Legs",subcategory:"Posterior Chain",equipment:["Barbell"],pattern:"Hinge",isBodyweight:false,notes:""},
+  {id:"l4",name:"Romanian Deadlift",category:"Legs",subcategory:"Hamstrings",equipment:["Barbell"],pattern:"Hinge",isBodyweight:false,notes:""},
+  {id:"l5",name:"Good Morning",category:"Legs",subcategory:"Hamstrings",equipment:["Barbell"],pattern:"Hinge",isBodyweight:false,notes:""},
+  {id:"l6",name:"Bulgarian Split Squat",category:"Legs",subcategory:"Quads",equipment:["Leg Roller","Dumbbell"],pattern:"Lunge",isBodyweight:false,notes:""},
+  {id:"l7",name:"Nordic Curl",category:"Legs",subcategory:"Hamstrings",equipment:["Leg Roller"],pattern:"Isolation",isBodyweight:true,notes:""},
+  {id:"l8",name:"Landmine Squat",category:"Legs",subcategory:"Quads",equipment:["Landmine"],pattern:"Squat",isBodyweight:false,notes:""},
+  {id:"l9",name:"Landmine Reverse Lunge",category:"Legs",subcategory:"Quads / Glutes",equipment:["Landmine"],pattern:"Lunge",isBodyweight:false,notes:""},
+  {id:"l10",name:"DB Goblet Squat",category:"Legs",subcategory:"Quads",equipment:["Dumbbell"],pattern:"Squat",isBodyweight:false,notes:""},
+  {id:"l11",name:"DB Walking Lunge",category:"Legs",subcategory:"Quads / Glutes",equipment:["Dumbbell"],pattern:"Lunge",isBodyweight:false,notes:""},
+  {id:"l12",name:"DB Step-Up",category:"Legs",subcategory:"Quads / Glutes",equipment:["Dumbbell","Bench"],pattern:"Lunge",isBodyweight:false,notes:""},
+  {id:"l13",name:"Barbell Hip Thrust",category:"Legs",subcategory:"Glutes",equipment:["Barbell","Hip Thruster"],pattern:"Hinge",isBodyweight:false,notes:""},
+  {id:"l14",name:"Single-Leg RDL",category:"Legs",subcategory:"Hamstrings",equipment:["Dumbbell"],pattern:"Hinge",isBodyweight:false,notes:""},
+  {id:"l15",name:"Standing Calf Raise",category:"Legs",subcategory:"Calves",equipment:["Dumbbell"],pattern:"Isolation",isBodyweight:false,notes:""},
+  {id:"l16",name:"Single-Leg Calf Raise",category:"Legs",subcategory:"Calves",equipment:["Bodyweight"],pattern:"Isolation",isBodyweight:true,notes:""},
+  {id:"l17",name:"Band Lateral Walk",category:"Legs",subcategory:"Glutes / Abductors",equipment:["Band"],pattern:"Isolation",isBodyweight:true,notes:""},
+
+  {id:"s1",name:"Barbell Overhead Press",category:"Shoulders",subcategory:"Front Delts",equipment:["Barbell"],pattern:"Push",isBodyweight:false,notes:""},
+  {id:"s2",name:"DB Shoulder Press",category:"Shoulders",subcategory:"Front Delts",equipment:["Dumbbell"],pattern:"Push",isBodyweight:false,notes:""},
+  {id:"s3",name:"DB Lateral Raise",category:"Shoulders",subcategory:"Side Delts",equipment:["Dumbbell"],pattern:"Isolation",isBodyweight:false,notes:""},
+  {id:"s4",name:"DB Front Raise",category:"Shoulders",subcategory:"Front Delts",equipment:["Dumbbell"],pattern:"Isolation",isBodyweight:false,notes:""},
+  {id:"s5",name:"DB Rear Delt Fly",category:"Shoulders",subcategory:"Rear Delts",equipment:["Dumbbell","Bench"],pattern:"Isolation",isBodyweight:false,notes:""},
+  {id:"s6",name:"Band Face Pull",category:"Shoulders",subcategory:"Rear Delts",equipment:["Band"],pattern:"Isolation",isBodyweight:false,notes:""},
+  {id:"s7",name:"Band Pull-Apart",category:"Shoulders",subcategory:"Rear Delts",equipment:["Band"],pattern:"Isolation",isBodyweight:false,notes:""},
+  {id:"s8",name:"Landmine Single-Arm Press",category:"Shoulders",subcategory:"Front Delts",equipment:["Landmine"],pattern:"Push",isBodyweight:false,notes:""},
+
+  {id:"a1",name:"Curl Bar Biceps Curl",category:"Arms",subcategory:"Biceps",equipment:["Barbell"],pattern:"Isolation",isBodyweight:false,notes:""},
+  {id:"a2",name:"DB Curl",category:"Arms",subcategory:"Biceps",equipment:["Dumbbell"],pattern:"Isolation",isBodyweight:false,notes:""},
+  {id:"a3",name:"DB Hammer Curl",category:"Arms",subcategory:"Biceps / Forearms",equipment:["Dumbbell"],pattern:"Isolation",isBodyweight:false,notes:""},
+  {id:"a4",name:"DB Incline Curl",category:"Arms",subcategory:"Biceps",equipment:["Dumbbell","Bench"],pattern:"Isolation",isBodyweight:false,notes:""},
+  {id:"a5",name:"Close-Grip Bench Press",category:"Arms",subcategory:"Triceps",equipment:["Barbell","Bench"],pattern:"Push",isBodyweight:false,notes:""},
+  {id:"a6",name:"Weighted Dip",category:"Arms",subcategory:"Triceps",equipment:["Bodyweight","Dip Station"],pattern:"Push",isBodyweight:true,notes:""},
+  {id:"a7",name:"DB Overhead Triceps Extension",category:"Arms",subcategory:"Triceps",equipment:["Dumbbell"],pattern:"Isolation",isBodyweight:false,notes:""},
+  {id:"a8",name:"DB Skull Crusher",category:"Arms",subcategory:"Triceps",equipment:["Dumbbell","Bench"],pattern:"Isolation",isBodyweight:false,notes:""},
+  {id:"a9",name:"Band Triceps Pushdown",category:"Arms",subcategory:"Triceps",equipment:["Band"],pattern:"Isolation",isBodyweight:false,notes:""},
+  {id:"a10",name:"Wrist Roller",category:"Arms",subcategory:"Forearms",equipment:["Wrist Roller"],pattern:"Isolation",isBodyweight:false,notes:""},
+  {id:"a11",name:"Barbell Wrist Curl",category:"Arms",subcategory:"Forearms",equipment:["Barbell"],pattern:"Isolation",isBodyweight:false,notes:""},
+
+  {id:"co1",name:"Ab Wheel Rollout",category:"Core",subcategory:"Abs",equipment:["Ab Wheel"],pattern:"Isolation",isBodyweight:true,notes:""},
+  {id:"co2",name:"Hanging Leg Raise",category:"Core",subcategory:"Lower Abs",equipment:["Bodyweight","Pull-up Bar"],pattern:"Isolation",isBodyweight:true,notes:""},
+  {id:"co3",name:"Weighted Sit-Up",category:"Core",subcategory:"Abs",equipment:["Bodyweight","Ab Mat"],pattern:"Isolation",isBodyweight:true,notes:""},
+  {id:"co4",name:"Landmine Rotation",category:"Core",subcategory:"Obliques",equipment:["Landmine"],pattern:"Rotation",isBodyweight:false,notes:""},
+  {id:"co5",name:"Plank",category:"Core",subcategory:"Abs",equipment:["Bodyweight"],pattern:"Isolation",isBodyweight:true,notes:"Reps field = seconds held"},
+  {id:"co6",name:"Side Plank",category:"Core",subcategory:"Obliques",equipment:["Bodyweight"],pattern:"Isolation",isBodyweight:true,notes:"Reps field = seconds held"},
+  {id:"co7",name:"Pallof Press",category:"Core",subcategory:"Obliques",equipment:["Band"],pattern:"Anti-Rotation",isBodyweight:false,notes:""},
+  {id:"co8",name:"DB Suitcase Carry",category:"Core",subcategory:"Obliques",equipment:["Dumbbell"],pattern:"Carry",isBodyweight:false,notes:"Reps field = steps or seconds"}
+];
+
+const DEFAULT_ROUTINE = [
+  {id:"r1",day:"Lower A",movementId:"l1",scheme:"4×6-8"},
+  {id:"r2",day:"Lower A",movementId:"l4",scheme:"3×8-10"},
+  {id:"r3",day:"Lower A",movementId:"l6",scheme:"3×10-12/leg"},
+  {id:"r4",day:"Lower A",movementId:"l9",scheme:"3×10-12/leg"},
+  {id:"r5",day:"Lower A",movementId:"l15",scheme:"3×12-15"},
+
+  {id:"r6",day:"Upper A",movementId:"c1",scheme:"4×6-8"},
+  {id:"r7",day:"Upper A",movementId:"a6",scheme:"3×8-10"},
+  {id:"r8",day:"Upper A",movementId:"bk3",scheme:"3×10-12"},
+  {id:"r9",day:"Upper A",movementId:"s2",scheme:"3×10-12"},
+  {id:"r10",day:"Upper A",movementId:"bk6",scheme:"3×8-10"},
+  {id:"r11",day:"Upper A",movementId:"a2",scheme:"2×12-15"},
+
+  {id:"r12",day:"Lower B",movementId:"l3",scheme:"4×5-6"},
+  {id:"r13",day:"Lower B",movementId:"l10",scheme:"3×8-10"},
+  {id:"r14",day:"Lower B",movementId:"l6",scheme:"3×12-15/leg"},
+  {id:"r15",day:"Lower B",movementId:"l8",scheme:"3×10-12"},
+  {id:"r16",day:"Lower B",movementId:"l15",scheme:"3×12-15"},
+
+  {id:"r17",day:"Upper B",movementId:"bk8",scheme:"4×6-10"},
+  {id:"r18",day:"Upper B",movementId:"s1",scheme:"3×8-10"},
+  {id:"r19",day:"Upper B",movementId:"c4",scheme:"3×10-12"},
+  {id:"r20",day:"Upper B",movementId:"bk4",scheme:"3×10-12/side"},
+  {id:"r21",day:"Upper B",movementId:"a6",scheme:"3×12-15"},
+  {id:"r22",day:"Upper B",movementId:"s3",scheme:"2×12-15"},
+  {id:"r23",day:"Upper B",movementId:"a2",scheme:"2×12-15"}
+];
+
+/* ---------------- state ---------------- */
+let movements = [];
+let routine = [];
+let logs = [];
+let settings = {bodyweight:null};
+let currentDay = "Lower A";
+let sessionCards = [];
+let historyView = 'exercise';
+
+/* ---------------- utils ---------------- */
+function uid(){ return Date.now().toString(36)+Math.random().toString(36).slice(2,7); }
+function todayISO(){ return new Date().toISOString().slice(0,10); }
+function daysAgo(n){ const d=new Date(); d.setDate(d.getDate()-n); return d.toISOString().slice(0,10); }
+function showToast(msg){ const t=document.getElementById('toast'); t.textContent=msg; t.classList.add('show'); setTimeout(()=>t.classList.remove('show'),1100); }
+function esc(s){ return (s||'').replace(/"/g,'&quot;'); }
+
+/* ---------------- data load/save ---------------- */
+async function loadData(){
+  try{ const r = await window.storage.get('movement-library', false); movements = JSON.parse(r.value); }
+  catch(e){ movements = JSON.parse(JSON.stringify(DEFAULT_MOVEMENTS)); await saveMovements(); }
+  try{ const r = await window.storage.get('routine', false); routine = JSON.parse(r.value); }
+  catch(e){ routine = JSON.parse(JSON.stringify(DEFAULT_ROUTINE)); await saveRoutine(); }
+  try{ const r = await window.storage.get('workout-log', false); logs = JSON.parse(r.value); }
+  catch(e){ logs = []; }
+  try{ const r = await window.storage.get('settings', false); settings = JSON.parse(r.value); }
+  catch(e){ settings = {bodyweight:null}; }
+}
+async function saveMovements(){ try{ await window.storage.set('movement-library', JSON.stringify(movements), false);}catch(e){console.error(e);} }
+async function saveRoutine(){ try{ await window.storage.set('routine', JSON.stringify(routine), false);}catch(e){console.error(e);} }
+async function saveLogs(){ try{ await window.storage.set('workout-log', JSON.stringify(logs), false);}catch(e){console.error(e);} }
+async function saveSettings(){ try{ await window.storage.set('settings', JSON.stringify(settings), false);}catch(e){console.error(e);} }
+
+/* ---------------- helpers ---------------- */
+function movementById(id){ return movements.find(m=>m.id===id); }
+function catChip(cat, sub){
+  const color = (CATEGORY_META[cat]||{}).color || 'var(--text-dim)';
+  return `<span class="cat-chip" style="background:${color}">${cat}</span>${sub?`<span class="sub-chip">${sub}</span>`:''}`;
+}
+function totalWeight(entry){ return entry.isBodyweight ? (entry.bodyweight||0)+entry.weight : entry.weight; }
+function formatWeight(entry){
+  if(entry.isBodyweight){
+    const bw = entry.bodyweight;
+    if(entry.weight>0) return `BW+${entry.weight}${bw?` (${totalWeight(entry)})`:''}`;
+    return bw? `BW (${bw})` : 'BW';
+  }
+  return entry.weight+' lb';
+}
+function workingLogsFor(movementId){ return logs.filter(l=>l.movementId===movementId && !l.isWarmup); }
+function lastWorkingEntry(movementId){
+  const rows = workingLogsFor(movementId).slice().sort((a,b)=> a.date===b.date ? 0 : (a.date>b.date?1:-1));
+  return rows.length ? rows[rows.length-1] : null;
+}
+function prForMovement(movementId){
+  const rows = workingLogsFor(movementId);
+  if(!rows.length) return null;
+  return rows.reduce((best,r)=> totalWeight(r)>totalWeight(best) ? r : best, rows[0]);
+}
+function bestEst1RM(movementId){
+  const rows = workingLogsFor(movementId);
+  return rows.reduce((best,r)=>{ const e1 = totalWeight(r)*(1+r.reps/30); return e1>best?e1:best; }, 0);
+}
+function bestSessionVolume(movementId){
+  const rows = workingLogsFor(movementId);
+  const byDate = {};
+  rows.forEach(r=>{ byDate[r.date] = (byDate[r.date]||0) + totalWeight(r)*r.reps; });
+  return Object.values(byDate).reduce((a,b)=>Math.max(a,b), 0);
+}
+function weeklySessionCount(){
+  const cutoff = daysAgo(6);
+  const dates = new Set(logs.filter(l=>l.date>=cutoff).map(l=>l.date));
+  return dates.size;
+}
+function daysSinceLastTrained(){
+  if(logs.length===0) return null;
+  const latest = logs.reduce((a,b)=> b.date>a?b.date:a, logs[0].date);
+  const diff = Math.round((new Date(todayISO()) - new Date(latest)) / 86400000);
+  return {latest, diff};
+}
+
+/* ---------------- movement picker (reused everywhere) ---------------- */
+function buildMovementSelect(sel){
+  sel.innerHTML = '<option value="">Choose a movement…</option>';
+  CATEGORIES.forEach(cat=>{
+    const list = movements.filter(m=>m.category===cat).sort((a,b)=>a.name.localeCompare(b.name));
+    if(!list.length) return;
+    const g = document.createElement('optgroup'); g.label = cat;
+    list.forEach(m=>{ const o=document.createElement('option'); o.value=m.id; o.textContent = m.name+(m.subcategory?' — '+m.subcategory:''); g.appendChild(o); });
+    sel.appendChild(g);
+  });
+  const n = document.createElement('option'); n.value='__new__'; n.textContent='+ Create new movement…';
+  sel.appendChild(n);
+}
+
+function quickAddFormHTML(){
+  const catOpts = CATEGORIES.map(c=>`<option value="${c}">${c}</option>`).join('');
+  const patOpts = '<option value="">Pattern (optional)</option>'+PATTERN_OPTIONS.map(p=>`<option value="${p}">${p}</option>`).join('');
+  const eqTags = EQUIPMENT_OPTIONS.map(e=>`<span class="eq-tag" data-eq="${e}">${e}</span>`).join('');
+  return `
+    <div class="qform">
+      <label>Name</label>
+      <input type="text" class="q-name" placeholder="e.g. Incline DB Press">
+      <label>Category</label>
+      <select class="q-cat">${catOpts}</select>
+      <label>Subcategory</label>
+      <input type="text" class="q-sub" placeholder="e.g. Upper Chest">
+      <label>Pattern</label>
+      <select class="q-pattern">${patOpts}</select>
+      <label>Equipment</label>
+      <div class="eq-tags">${eqTags}</div>
+      <div class="bw-row"><input type="checkbox" class="q-bw"> Bodyweight movement (log added load, not total weight)</div>
+      <label>Notes / cues (optional)</label>
+      <input type="text" class="q-notes" placeholder="grip width, setup, etc.">
+      <button class="save-btn">Save Movement</button>
+    </div>`;
+}
+function wireQuickAddForm(holder, defaultCategory, cb){
+  if(defaultCategory) holder.querySelector('.q-cat').value = defaultCategory;
+  holder.querySelectorAll('.eq-tag').forEach(tag=>{
+    tag.onclick = ()=> tag.classList.toggle('on');
+  });
+  holder.querySelector('.save-btn').onclick = async ()=>{
+    const name = holder.querySelector('.q-name').value.trim();
+    if(!name){ showToast('Enter a name'); return; }
+    const equipment = Array.from(holder.querySelectorAll('.eq-tag.on')).map(t=>t.dataset.eq);
+    const mv = {
+      id: uid(),
+      name,
+      category: holder.querySelector('.q-cat').value,
+      subcategory: holder.querySelector('.q-sub').value.trim(),
+      pattern: holder.querySelector('.q-pattern').value,
+      equipment,
+      isBodyweight: holder.querySelector('.q-bw').checked,
+      notes: holder.querySelector('.q-notes').value.trim()
+    };
+    movements.push(mv);
+    await saveMovements();
+    showToast('Movement added');
+    cb(mv);
+  };
+}
+function renderPicker(container, onSelect, defaultCategory){
+  container.innerHTML = '';
+  container.style.display = 'block';
+  const sel = document.createElement('select');
+  sel.className = 'picker-select';
+  buildMovementSelect(sel);
+  container.appendChild(sel);
+  const formHolder = document.createElement('div');
+  container.appendChild(formHolder);
+  sel.onchange = ()=>{
+    if(sel.value === '__new__'){
+      formHolder.innerHTML = quickAddFormHTML();
+      wireQuickAddForm(formHolder, defaultCategory, (mv)=>{ onSelect(mv.id); });
+    } else if(sel.value){
+      onSelect(sel.value);
+    }
+  };
+}
+
+/* ---------------- LOG TAB ---------------- */
+function renderStatsBar(){
+  const bar = document.getElementById('stats-bar');
+  const wk = weeklySessionCount();
+  const last = daysSinceLastTrained();
+  let lastTxt = 'No sessions yet';
+  if(last){ lastTxt = last.diff===0 ? 'Trained today' : `Last trained ${last.diff} day${last.diff===1?'':'s'} ago`; }
+  bar.innerHTML = `<span>This week: <b>${wk} session${wk===1?'':'s'}</b></span><span>${lastTxt}</span>`;
+}
+
+function renderDaybar(){
+  const bar = document.getElementById('daybar');
+  bar.innerHTML = '';
+  DAYS.forEach(d=>{
+    const b = document.createElement('button');
+    b.textContent = d;
+    if(d===currentDay) b.classList.add('active');
+    b.onclick = ()=>{ currentDay=d; buildSessionCards(); renderDaybar(); renderLogCards(); };
+    bar.appendChild(b);
+  });
+}
+
+function buildSessionCards(){
+  sessionCards = routine.filter(r=>r.day===currentDay).map(r=>({
+    cardId:r.id, movementId:r.movementId, scheme:r.scheme, adHoc:false
+  }));
+}
+
+function todaysSets(movementId){ return logs.filter(l=>l.movementId===movementId && l.date===todayISO()); }
+
+function renderLogCards(){
+  renderStatsBar();
+  const wrap = document.getElementById('log-cards');
+  wrap.innerHTML = '';
+  document.getElementById('adhoc-picker').style.display = 'none';
+
+  if(sessionCards.length===0){
+    wrap.innerHTML = '<div class="empty">Nothing on the plan for this day yet. Use "Add movement to today" below, or build it out in the Routine tab.</div>';
+    return;
+  }
+
+  sessionCards.forEach(card=>{
+    const mv = movementById(card.movementId);
+    if(!mv) return;
+    const pr = prForMovement(mv.id);
+    const last = lastWorkingEntry(mv.id);
+
+    const el = document.createElement('div');
+    el.className = 'card';
+    el.innerHTML = `
+      <div class="card-head">
+        <div>
+          <div class="ex-name">${mv.name}</div>
+          <div style="margin-top:3px;">${catChip(mv.category, mv.subcategory)}</div>
+          ${card.scheme? `<div class="ex-scheme">Target ${card.scheme}</div>` : ''}
+        </div>
+        <div class="ex-pr">${pr? `PR ${formatWeight(pr)}×${pr.reps}` : 'No data yet'}</div>
+      </div>
+      <div class="last-time">${last? `Last: ${formatWeight(last)} × ${last.reps}${last.rir!=null?' @'+last.rir+'RIR':''} — beat it` : 'No history yet for this movement'}</div>
+      <div class="entry-row">
+        <div class="field"><label>${mv.isBodyweight?'ADDED LB':'LB'}</label><input type="number" inputmode="decimal" step="2.5" class="w-in" placeholder="0"></div>
+        <div class="field"><label>REPS</label><input type="number" inputmode="numeric" class="r-in" placeholder="0"></div>
+        <div class="field"><label>RIR</label><input type="number" inputmode="numeric" class="rir-in" placeholder="–"></div>
+        <input type="text" class="note-in" placeholder="note (optional)">
+        <button class="addbtn">+ ADD</button>
+      </div>
+      <div class="wu-row">
+        <label class="wu-toggle"><input type="checkbox" class="wu-in"> Warm-up set</label>
+        ${last? '<span class="small-btn" data-role="prefill">↻ Same as last time</span>' : ''}
+      </div>
+      <div class="card-actions">
+        <span class="small-btn" data-role="swap">Swap movement</span>
+        ${card.adHoc? '<span class="small-btn accent" data-role="remove">Remove from today</span>' : ''}
+      </div>
+      <div class="picker-wrap" data-role="swap-picker" style="display:none;"></div>
+      <div class="chips" id="chips-${card.cardId}"></div>
+    `;
+
+    const wIn = el.querySelector('.w-in'), rIn = el.querySelector('.r-in'), rirIn = el.querySelector('.rir-in'), noteIn = el.querySelector('.note-in'), wuIn = el.querySelector('.wu-in');
+
+    el.querySelector('.addbtn').onclick = async ()=>{
+      const weight = parseFloat(wIn.value);
+      const reps = parseInt(rIn.value);
+      if(isNaN(weight) || !reps){ showToast('Enter weight + reps'); return; }
+      const rir = rirIn.value===''? null : parseInt(rirIn.value);
+      logs.push({
+        id:uid(), date:todayISO(), day:currentDay, movementId:mv.id, movementName:mv.name,
+        category:mv.category, subcategory:mv.subcategory,
+        isBodyweight: mv.isBodyweight, bodyweight: mv.isBodyweight ? (settings.bodyweight||0) : null,
+        weight, reps, rir, isWarmup: wuIn.checked, note: noteIn.value.trim()
+      });
+      await saveLogs();
+      wIn.value=''; rIn.value=''; rirIn.value=''; noteIn.value=''; wuIn.checked=false;
+      renderLogCards();
+      showToast('Logged');
+    };
+
+    const prefillBtn = el.querySelector('[data-role="prefill"]');
+    if(prefillBtn) prefillBtn.onclick = ()=>{ wIn.value = last.weight; rIn.value = last.reps; if(last.rir!=null) rirIn.value = last.rir; };
+
+    el.querySelector('[data-role="swap"]').onclick = ()=>{
+      const pw = el.querySelector('[data-role="swap-picker"]');
+      const showing = pw.style.display === 'block';
+      pw.style.display = showing ? 'none' : 'block';
+      if(!showing){
+        renderPicker(pw, (newId)=>{
+          card.movementId = newId;
+          renderLogCards();
+        }, mv.category);
+      }
+    };
+
+    const removeBtn = el.querySelector('[data-role="remove"]');
+    if(removeBtn) removeBtn.onclick = ()=>{
+      sessionCards = sessionCards.filter(c=>c.cardId!==card.cardId);
+      renderLogCards();
+    };
+
+    wrap.appendChild(el);
+    renderChips(card.cardId, mv.id);
+  });
+}
+
+function renderChips(cardId, movementId){
+  const holder = document.getElementById('chips-'+cardId);
+  if(!holder) return;
+  const sets = todaysSets(movementId);
+  const pr = prForMovement(movementId);
+  holder.innerHTML = '';
+  sets.forEach(s=>{
+    const chip = document.createElement('div');
+    chip.className = 'chip' + (s.isWarmup ? ' wu' : (pr && pr.id===s.id ? ' pr' : ''));
+    const noteTxt = s.note ? ` (${s.note.slice(0,24)})` : '';
+    chip.innerHTML = `<span>${s.isWarmup?'W · ':''}${formatWeight(s)} × ${s.reps}${s.rir!=null?' @'+s.rir+'RIR':''}${noteTxt}</span><span class="x">×</span>`;
+    chip.querySelector('.x').onclick = async ()=>{ logs = logs.filter(l=>l.id!==s.id); await saveLogs(); renderLogCards(); };
+    holder.appendChild(chip);
+  });
+}
+
+document.getElementById('add-adhoc-btn').onclick = ()=>{
+  const pw = document.getElementById('adhoc-picker');
+  const showing = pw.style.display === 'block';
+  pw.style.display = showing ? 'none' : 'block';
+  if(!showing){
+    renderPicker(pw, (movementId)=>{
+      sessionCards.push({cardId:uid(), movementId, scheme:'', adHoc:true});
+      renderLogCards();
+    });
+  }
+};
+
+/* ---------------- HISTORY TAB ---------------- */
+function populateExerciseFilter(){
+  const sel = document.getElementById('f-ex');
+  sel.innerHTML = '<option value="">All exercises</option>';
+  CATEGORIES.forEach(cat=>{
+    const list = movements.filter(m=>m.category===cat).sort((a,b)=>a.name.localeCompare(b.name));
+    if(!list.length) return;
+    const g = document.createElement('optgroup'); g.label = cat;
+    list.forEach(m=>{ const o=document.createElement('option'); o.value=m.id; o.textContent=m.name; g.appendChild(o); });
+    sel.appendChild(g);
+  });
+}
+
+function plateColor(w, max){
+  const ratio = max>0 ? w/max : 0;
+  if(ratio>0.9) return 'var(--red-plate)';
+  if(ratio>0.7) return 'var(--blue-plate)';
+  if(ratio>0.5) return 'var(--yellow-plate)';
+  if(ratio>0.25) return 'var(--green-plate)';
+  return 'var(--white-plate)';
+}
+
+function renderHistory(){
+  document.getElementById('view-exercise').classList.toggle('active', historyView==='exercise');
+  document.getElementById('view-muscle').classList.toggle('active', historyView==='muscle');
+  document.getElementById('f-ex').closest('.filters').style.display = historyView==='exercise' ? 'flex' : 'none';
+  document.querySelector('.view-toggle').parentElement.style.display = 'flex';
+  if(historyView==='exercise') renderHistoryByExercise();
+  else renderHistoryByMuscleGroup();
+}
+
+function renderHistoryByExercise(){
+  const dayF = document.getElementById('f-day').value;
+  const exF = document.getElementById('f-ex').value;
+  const body = document.getElementById('history-body');
+  body.innerHTML = '';
+
+  if(logs.length===0){
+    body.innerHTML = '<div class="empty">Nothing logged yet. Add sets from the Log tab and they\'ll show up here.</div>';
+    return;
+  }
+
+  let exList = movements;
+  if(dayF){ const idsForDay = new Set(routine.filter(r=>r.day===dayF).map(r=>r.movementId)); exList = exList.filter(m=>idsForDay.has(m.id)); }
+  if(exF) exList = exList.filter(m=>m.id===exF);
+
+  let any = false;
+  exList.forEach(mv=>{
+    const rows = logs.filter(l=>l.movementId===mv.id).sort((a,b)=>a.date.localeCompare(b.date));
+    if(rows.length===0) return;
+    any = true;
+
+    const working = rows.filter(r=>!r.isWarmup);
+    const byDate = {};
+    working.forEach(r=>{ if(!byDate[r.date] || totalWeight(r)>totalWeight(byDate[r.date])) byDate[r.date]=r; });
+    const sessions = Object.values(byDate).sort((a,b)=>a.date.localeCompare(b.date)).slice(-8);
+    const maxW = Math.max(1, ...sessions.map(s=>totalWeight(s)));
+    const pr = prForMovement(mv.id);
+    const e1rm = bestEst1RM(mv.id);
+    const vol = bestSessionVolume(mv.id);
+
+    const block = document.createElement('div');
+    block.className = 'hist-ex-block';
+    block.innerHTML = `
+      <div class="hist-ex-title">
+        <span>${mv.name} ${catChip(mv.category, mv.subcategory)}</span>
+        <span class="stat">${pr? `PR ${formatWeight(pr)}×${pr.reps}` : ''} · 1RM ${Math.round(e1rm)} · best vol ${Math.round(vol)}</span>
+      </div>
+      <div class="loadbar-row" id="bars-${mv.id}"></div>
+      <table>
+        <thead><tr><th>Date</th><th>Weight</th><th>Reps</th><th>RIR</th><th>Note</th><th></th></tr></thead>
+        <tbody id="rows-${mv.id}"></tbody>
+      </table>
+    `;
+    body.appendChild(block);
+
+    const barsHolder = block.querySelector(`#bars-${mv.id}`);
+    sessions.forEach(s=>{
+      const h = Math.max(6, (totalWeight(s)/maxW)*56);
+      const bar = document.createElement('div');
+      bar.className = 'loadbar';
+      bar.style.height = h+'px';
+      bar.style.background = plateColor(totalWeight(s), maxW);
+      bar.innerHTML = `<span class="lbl">${Math.round(totalWeight(s))}</span><span class="date">${s.date.slice(5)}</span>`;
+      barsHolder.appendChild(bar);
+    });
+
+    const tbody = block.querySelector(`#rows-${mv.id}`);
+    rows.slice().reverse().forEach(r=>{
+      renderHistoryRow(tbody, r, mv);
+    });
+  });
+
+  if(!any) body.innerHTML = '<div class="empty">No sets match this filter yet.</div>';
+}
+
+function renderHistoryRow(tbody, r, mv){
+  const tr = document.createElement('tr');
+  const displayFn = ()=>{
+    tr.innerHTML = `
+      <td>${r.date}${r.isWarmup?' <span style="color:var(--text-dim);">(W)</span>':''}</td>
+      <td>${formatWeight(r)}</td>
+      <td>${r.reps}</td>
+      <td>${r.rir!=null?r.rir:'–'}</td>
+      <td>${r.note||'–'}</td>
+      <td class="actions"><span data-a="edit">✎</span><span data-a="del">×</span></td>
+    `;
+    tr.querySelector('[data-a="del"]').onclick = async ()=>{ logs = logs.filter(l=>l.id!==r.id); await saveLogs(); renderHistory(); };
+    tr.querySelector('[data-a="edit"]').onclick = editFn;
+  };
+  const editFn = ()=>{
+    tr.innerHTML = `
+      <td>${r.date}</td>
+      <td class="edit-cell"><input type="number" class="e-w" value="${r.weight}" style="width:50px;"></td>
+      <td class="edit-cell"><input type="number" class="e-r" value="${r.reps}" style="width:40px;"></td>
+      <td class="edit-cell"><input type="number" class="e-rir" value="${r.rir!=null?r.rir:''}" style="width:36px;"></td>
+      <td class="edit-cell"><input type="text" class="e-note" value="${esc(r.note)}"></td>
+      <td class="actions"><span data-a="save">✓</span><span data-a="cancel">✕</span></td>
+    `;
+    tr.querySelector('[data-a="save"]').onclick = async ()=>{
+      r.weight = parseFloat(tr.querySelector('.e-w').value) || 0;
+      r.reps = parseInt(tr.querySelector('.e-r').value) || 0;
+      const rv = tr.querySelector('.e-rir').value;
+      r.rir = rv===''? null : parseInt(rv);
+      r.note = tr.querySelector('.e-note').value.trim();
+      await saveLogs();
+      renderHistory();
+      showToast('Updated');
+    };
+    tr.querySelector('[data-a="cancel"]').onclick = displayFn;
+  };
+  displayFn();
+  tbody.appendChild(tr);
+}
+
+function renderHistoryByMuscleGroup(){
+  const body = document.getElementById('history-body');
+  body.innerHTML = '';
+  const cutoff = daysAgo(6);
+  const rows = logs.filter(l=>!l.isWarmup && l.date>=cutoff);
+  if(rows.length===0){ body.innerHTML = '<div class="empty">No working sets logged in the last 7 days.</div>'; return; }
+
+  const byCat = {};
+  rows.forEach(r=>{
+    byCat[r.category] = byCat[r.category] || {sets:0, tonnage:0, subs:{}};
+    byCat[r.category].sets++;
+    byCat[r.category].tonnage += totalWeight(r)*r.reps;
+    const sub = r.subcategory || '—';
+    byCat[r.category].subs[sub] = byCat[r.category].subs[sub] || {sets:0, tonnage:0};
+    byCat[r.category].subs[sub].sets++;
+    byCat[r.category].subs[sub].tonnage += totalWeight(r)*r.reps;
+  });
+
+  Object.entries(byCat).sort((a,b)=>b[1].sets-a[1].sets).forEach(([cat, data])=>{
+    const div = document.createElement('div');
+    div.className = 'vol-cat';
+    let subsHtml = Object.entries(data.subs).sort((a,b)=>b[1].sets-a[1].sets)
+      .map(([sub,sd])=>`<div class="vol-sub"><span>${sub}</span><span>${sd.sets} sets · ${Math.round(sd.tonnage).toLocaleString()} lb</span></div>`).join('');
+    div.innerHTML = `
+      <div class="vol-cat-head">
+        <span class="name">${catChip(cat)}</span>
+        <span class="n">${data.sets} sets · ${Math.round(data.tonnage).toLocaleString()} lb</span>
+      </div>
+      ${subsHtml}
+    `;
+    body.appendChild(div);
+  });
+}
+
+/* ---------------- LIBRARY TAB ---------------- */
+function populateLibCatFilter(){
+  const sel = document.getElementById('lib-cat-filter');
+  sel.innerHTML = '<option value="">All categories</option>' + CATEGORIES.map(c=>`<option value="${c}">${c}</option>`).join('');
+}
+
+function renderLibrary(){
+  document.getElementById('bw-input').value = settings.bodyweight || '';
+
+  const search = document.getElementById('lib-search').value.toLowerCase().trim();
+  const catF = document.getElementById('lib-cat-filter').value;
+  const body = document.getElementById('library-body');
+  body.innerHTML = '';
+
+  let list = movements.slice();
+  if(catF) list = list.filter(m=>m.category===catF);
+  if(search) list = list.filter(m=> (m.name+' '+m.subcategory).toLowerCase().includes(search));
+  list.sort((a,b)=> a.category.localeCompare(b.category) || a.name.localeCompare(b.name));
+
+  if(list.length===0){ body.innerHTML = '<div class="empty">No movements match.</div>'; return; }
+
+  list.forEach(mv=>{
+    const item = document.createElement('div');
+    item.className = 'lib-item';
+    const renderView = ()=>{
+      item.innerHTML = `
+        <div class="lib-item-top">
+          <div>
+            <div class="lib-item-name">${mv.name}</div>
+            <div class="lib-item-meta">${catChip(mv.category, mv.subcategory)} ${mv.pattern? ' · '+mv.pattern:''}${mv.isBodyweight?' · Bodyweight':''}</div>
+            <div class="lib-item-meta">${(mv.equipment||[]).join(', ')}</div>
+            ${mv.notes? `<div class="lib-item-meta" style="margin-top:4px;">${mv.notes}</div>`:''}
+          </div>
+          <div class="lib-item-actions">
+            <span class="small-btn" data-a="edit">✎</span>
+            <span class="small-btn accent" data-a="del">×</span>
+          </div>
+        </div>
+      `;
+      item.querySelector('[data-a="edit"]').onclick = renderEdit;
+      item.querySelector('[data-a="del"]').onclick = async ()=>{
+        if(!confirm(`Delete "${mv.name}" from the library? It will be removed from your Routine too. Past logged history stays intact.`)) return;
+        movements = movements.filter(m=>m.id!==mv.id);
+        routine = routine.filter(r=>r.movementId!==mv.id);
+        await saveMovements(); await saveRoutine();
+        renderLibrary();
+      };
+    };
+    const renderEdit = ()=>{
+      item.innerHTML = quickAddFormHTML().replace('Save Movement','Save Changes');
+      item.querySelector('.q-name').value = mv.name;
+      item.querySelector('.q-cat').value = mv.category;
+      item.querySelector('.q-sub').value = mv.subcategory;
+      item.querySelector('.q-pattern').value = mv.pattern;
+      item.querySelector('.q-bw').checked = mv.isBodyweight;
+      item.querySelector('.q-notes').value = mv.notes;
+      item.querySelectorAll('.eq-tag').forEach(tag=>{
+        if((mv.equipment||[]).includes(tag.dataset.eq)) tag.classList.add('on');
+        tag.onclick = ()=> tag.classList.toggle('on');
+      });
+      item.querySelector('.save-btn').onclick = async ()=>{
+        mv.name = item.querySelector('.q-name').value.trim() || mv.name;
+        mv.category = item.querySelector('.q-cat').value;
+        mv.subcategory = item.querySelector('.q-sub').value.trim();
+        mv.pattern = item.querySelector('.q-pattern').value;
+        mv.isBodyweight = item.querySelector('.q-bw').checked;
+        mv.notes = item.querySelector('.q-notes').value.trim();
+        mv.equipment = Array.from(item.querySelectorAll('.eq-tag.on')).map(t=>t.dataset.eq);
+        await saveMovements();
+        showToast('Saved');
+        renderLibrary();
+      };
+    };
+    renderView();
+    body.appendChild(item);
+  });
+}
+
+document.getElementById('bw-input').onchange = async (e)=>{
+  const v = parseFloat(e.target.value);
+  settings.bodyweight = isNaN(v) ? null : v;
+  await saveSettings();
+  showToast('Saved');
+};
+document.getElementById('lib-search').oninput = renderLibrary;
+document.getElementById('lib-cat-filter').onchange = renderLibrary;
+document.getElementById('lib-add-btn').onclick = ()=>{
+  const holder = document.getElementById('lib-add-form-holder');
+  const showing = holder.innerHTML !== '';
+  if(showing){ holder.innerHTML=''; return; }
+  holder.innerHTML = quickAddFormHTML();
+  wireQuickAddForm(holder, null, ()=>{ holder.innerHTML=''; renderLibrary(); });
+};
+
+/* ---------------- ROUTINE TAB ---------------- */
+function renderRoutine(){
+  const wrap = document.getElementById('routine-body');
+  wrap.innerHTML = '';
+  DAYS.forEach(d=>{
+    const section = document.createElement('div');
+    const label = document.createElement('div');
+    label.className = 'eyebrow';
+    label.style.margin = '18px 0 8px';
+    label.textContent = d;
+    section.appendChild(label);
+
+    routine.filter(r=>r.day===d).forEach(slot=>{
+      const mv = movementById(slot.movementId);
+      const el = document.createElement('div');
+      el.className = 'ro-slot';
+      el.innerHTML = `
+        <div class="ro-slot-top">
+          <div>
+            <div class="lib-item-name">${mv? mv.name : '⚠ Movement missing'}</div>
+            ${mv? `<div style="margin-top:3px;">${catChip(mv.category, mv.subcategory)}</div>` : ''}
+            <input type="text" class="ro-scheme-in" value="${esc(slot.scheme)}" placeholder="e.g. 3×8-10">
+          </div>
+          <div class="lib-item-actions">
+            <span class="small-btn" data-a="swap">Swap</span>
+            <span class="small-btn accent" data-a="remove">Remove</span>
+          </div>
+        </div>
+        <div class="picker-wrap" data-role="picker" style="display:none;"></div>
+      `;
+      el.querySelector('.ro-scheme-in').onchange = async (e)=>{ slot.scheme = e.target.value.trim(); await saveRoutine(); showToast('Saved'); };
+      el.querySelector('[data-a="remove"]').onclick = async ()=>{
+        routine = routine.filter(r=>r.id!==slot.id);
+        await saveRoutine();
+        renderRoutine();
+      };
+      el.querySelector('[data-a="swap"]').onclick = ()=>{
+        const pw = el.querySelector('[data-role="picker"]');
+        const showing = pw.style.display==='block';
+        pw.style.display = showing? 'none':'block';
+        if(!showing){
+          renderPicker(pw, async (newId)=>{
+            slot.movementId = newId;
+            await saveRoutine();
+            renderRoutine();
+          }, mv? mv.category : null);
+        }
+      };
+      section.appendChild(el);
+    });
+
+    const addBtn = document.createElement('button');
+    addBtn.className = 'add-slot-btn';
+    addBtn.textContent = '+ Add movement to ' + d;
+    section.appendChild(addBtn);
+    const pickerHolder = document.createElement('div');
+    pickerHolder.className = 'picker-wrap';
+    pickerHolder.style.display = 'none';
+    section.appendChild(pickerHolder);
+    addBtn.onclick = ()=>{
+      const showing = pickerHolder.style.display === 'block';
+      pickerHolder.style.display = showing? 'none':'block';
+      if(!showing){
+        renderPicker(pickerHolder, async (movementId)=>{
+          routine.push({id:uid(), day:d, movementId, scheme:'3×10'});
+          await saveRoutine();
+          renderRoutine();
+        });
+      }
+    };
+
+    wrap.appendChild(section);
+  });
+}
+
+/* ---------------- TABS ---------------- */
+document.querySelectorAll('.tabbar button').forEach(btn=>{
+  btn.onclick = ()=>{
+    document.querySelectorAll('.tabbar button').forEach(b=>b.classList.remove('active'));
+    btn.classList.add('active');
+    ['log','history','library','routine'].forEach(t=>{
+      document.getElementById('tab-'+t).style.display = (t===btn.dataset.tab)?'block':'none';
+    });
+    if(btn.dataset.tab==='log'){ buildSessionCards(); renderDaybar(); renderLogCards(); }
+    if(btn.dataset.tab==='history'){ populateExerciseFilter(); renderHistory(); }
+    if(btn.dataset.tab==='library'){ populateLibCatFilter(); renderLibrary(); }
+    if(btn.dataset.tab==='routine'){ renderRoutine(); }
+  };
+});
+document.getElementById('f-day').onchange = renderHistory;
+document.getElementById('f-ex').onchange = renderHistory;
+document.getElementById('view-exercise').onclick = ()=>{ historyView='exercise'; renderHistory(); };
+document.getElementById('view-muscle').onclick = ()=>{ historyView='muscle'; renderHistory(); };
+
+/* ---------------- FOOTER ---------------- */
+document.getElementById('clear-btn').onclick = async ()=>{
+  if(!confirm('Delete all logged sets? This cannot be undone.')) return;
+  logs = [];
+  await saveLogs();
+  renderLogCards(); renderHistory();
+  showToast('Cleared');
+};
+document.getElementById('export-btn').onclick = ()=>{
+  const payload = JSON.stringify({movements, routine, logs, settings, exportedAt: new Date().toISOString()}, null, 2);
+  const blob = new Blob([payload], {type:'application/json'});
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url; a.download = 'loadsheet-backup-' + todayISO() + '.json';
+  document.body.appendChild(a); a.click(); a.remove();
+  URL.revokeObjectURL(url);
+  showToast('Backup downloaded');
+};
+document.getElementById('import-btn').onclick = ()=> document.getElementById('import-file').click();
+document.getElementById('import-file').onchange = async (e)=>{
+  const file = e.target.files[0];
+  if(!file) return;
+  try{
+    const data = JSON.parse(await file.text());
+    if(!data.movements || !data.routine || !data.logs) throw new Error('bad format');
+    if(!confirm('Import will replace all current data on this device. Continue?')){ e.target.value=''; return; }
+    movements = data.movements; routine = data.routine; logs = data.logs; settings = data.settings || {bodyweight:null};
+    await saveMovements(); await saveRoutine(); await saveLogs(); await saveSettings();
+    buildSessionCards(); renderDaybar(); renderLogCards();
+    populateExerciseFilter(); renderHistory();
+    showToast('Backup restored');
+  }catch(err){ alert('Could not read that file — make sure it\'s a LOADSHEET backup JSON.'); }
+  e.target.value = '';
+};
+
+/* ---------------- INIT ---------------- */
+(async function init(){
+  document.getElementById('log-cards').innerHTML = '<div class="empty">Loading…</div>';
+  await loadData();
+  buildSessionCards();
+  renderDaybar();
+  renderLogCards();
+  populateExerciseFilter();
+})();
+</script>
+</body>
+</html>
